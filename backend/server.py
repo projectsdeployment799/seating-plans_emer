@@ -400,62 +400,64 @@ def cleanup_files():
         print(f"Cleanup error: {str(e)}")
 
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/", methods=["GET"])
 def index():
-    if request.method == "POST":
-        if 'file' not in request.files:
-            return jsonify({"error": "No file provided"}), 400
-        
-        file = request.files['file']
-        if file.filename == '':
-            return jsonify({"error": "No file selected"}), 400
-        
-        if not file.filename.endswith('.xlsx'):
-            return jsonify({"error": "Please upload an Excel file (.xlsx)"}), 400
-        
-        try:
-            filepath = os.path.join(UPLOAD_FOLDER, file.filename)
-            file.save(filepath)
-            
-            # Generate files
-            plan_path = create_seating_plan(filepath)
-            arrangement_path = generate_seating_arrangement(filepath)
-            signature_path = generate_signature_list(filepath)
-            
-            # Return JSON for API
-            return jsonify({
-                "success": True,
-                "files": {
-                    "plan": "plan_updated.xlsx",
-                    "arrangement": "seating_arrangement.xlsx",
-                    "signature": "signature_list.xlsx"
-                }
-            }), 200
-        except Exception as e:
-            return jsonify({"error": f"Error: {str(e)}"}), 500
-    
     return render_template("index.html")
 
 
-@app.route("/download/<filename>")
+@app.route("/api/upload", methods=["POST"])
+def upload():
+    if 'file' not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "No file selected"}), 400
+    
+    if not file.filename.endswith('.xlsx'):
+        return jsonify({"error": "Please upload an Excel file (.xlsx)"}), 400
+    
+    try:
+        filepath = os.path.join(UPLOAD_FOLDER, file.filename)
+        file.save(filepath)
+        
+        # Generate files
+        plan_path = create_seating_plan(filepath)
+        arrangement_path = generate_seating_arrangement(filepath)
+        signature_path = generate_signature_list(filepath)
+        
+        # Return JSON for API
+        return jsonify({
+            "success": True,
+            "files": {
+                "plan": "plan_updated.xlsx",
+                "arrangement": "seating_arrangement.xlsx",
+                "signature": "signature_list.xlsx"
+            }
+        }), 200
+    except Exception as e:
+        return jsonify({"error": f"Error: {str(e)}"}), 500
+
+
+@app.route("/api/download/<filename>")
 def download(filename):
     try:
         file_path = os.path.join(OUTPUT_FOLDER, filename)
         if not os.path.exists(file_path):
-            return "File not found", 404
+            return jsonify({"error": "File not found"}), 404
         
         return send_file(file_path, as_attachment=True)
     except Exception as e:
-        return f"Error: {str(e)}", 500
+        return jsonify({"error": f"Error: {str(e)}"}), 500
 
 
-@app.route("/reset")
+@app.route("/api/reset")
 def reset():
     try:
         cleanup_files()
-        return {"status": "success"}
+        return jsonify({"status": "success"}), 200
     except Exception as e:
-        return {"status": "error", "message": str(e)}, 500
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 
 if __name__ == "__main__":
