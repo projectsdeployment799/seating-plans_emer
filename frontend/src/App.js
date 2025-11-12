@@ -89,13 +89,14 @@ function App() {
 
   const handleReset = async () => {
     try {
-      await axios.get(`${BACKEND_URL}/reset`);
+      await axios.get(`${BACKEND_URL}/api/reset`);
       setFile(null);
       setError("");
       setSuccess(false);
       setGeneratedFiles({ plan: false, arrangement: false, signature: false });
       document.getElementById('file-input').value = '';
     } catch (err) {
+      console.error('Reset error:', err);
       setError("Failed to reset. Please try again.");
     }
   };
