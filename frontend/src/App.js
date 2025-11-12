@@ -45,13 +45,13 @@ function App() {
     formData.append('file', file);
 
     try {
-      const response = await axios.post(`${BACKEND_URL}/`, formData, {
+      const response = await axios.post(`${BACKEND_URL}/api/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
       });
 
-      if (response.data) {
+      if (response.data && response.data.success) {
         setSuccess(true);
         setGeneratedFiles({
           plan: true,
@@ -60,6 +60,7 @@ function App() {
         });
       }
     } catch (err) {
+      console.error('Upload error:', err);
       setError(err.response?.data?.error || "Failed to generate files. Please try again.");
     } finally {
       setLoading(false);
