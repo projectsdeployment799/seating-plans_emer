@@ -404,14 +404,14 @@ def cleanup_files():
 def index():
     if request.method == "POST":
         if 'file' not in request.files:
-            return render_template("index.html", error="No file provided")
+            return jsonify({"error": "No file provided"}), 400
         
         file = request.files['file']
         if file.filename == '':
-            return render_template("index.html", error="No file selected")
+            return jsonify({"error": "No file selected"}), 400
         
         if not file.filename.endswith('.xlsx'):
-            return render_template("index.html", error="Please upload an Excel file")
+            return jsonify({"error": "Please upload an Excel file (.xlsx)"}), 400
         
         try:
             filepath = os.path.join(UPLOAD_FOLDER, file.filename)
@@ -422,13 +422,17 @@ def index():
             arrangement_path = generate_seating_arrangement(filepath)
             signature_path = generate_signature_list(filepath)
             
-            # Return with correct variable names
-            return render_template("index.html",
-                                 plan_file='plan_updated.xlsx',
-                                 arrangement_file='seating_arrangement.xlsx',
-                                 signature_file='signature_list.xlsx')
+            # Return JSON for API
+            return jsonify({
+                "success": True,
+                "files": {
+                    "plan": "plan_updated.xlsx",
+                    "arrangement": "seating_arrangement.xlsx",
+                    "signature": "signature_list.xlsx"
+                }
+            }), 200
         except Exception as e:
-            return render_template("index.html", error=f"Error: {str(e)}")
+            return jsonify({"error": f"Error: {str(e)}"}), 500
     
     return render_template("index.html")
 
