@@ -69,7 +69,7 @@ function App() {
 
   const handleDownload = async (filename) => {
     try {
-      const response = await axios.get(`${BACKEND_URL}/download/${filename}`, {
+      const response = await axios.get(`${BACKEND_URL}/api/download/${filename}`, {
         responseType: 'blob',
       });
 
@@ -82,6 +82,7 @@ function App() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
+      console.error('Download error:', err);
       setError("Failed to download file. Please try again.");
     }
   };
