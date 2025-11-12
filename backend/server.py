@@ -457,4 +457,4 @@ def reset():
 if __name__ == "__main__":
     # Only enable debug locally
     is_local = not os.environ.get('VERCEL')
-    app.run(debug=is_local)
+    app.run(host='0.0.0.0', port=8001, debug=is_local)
